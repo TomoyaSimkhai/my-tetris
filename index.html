@@ -7,137 +7,164 @@
     <title>TETRIS</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg: #e8eaf0;
+            --panel-bg: rgba(255, 255, 255, 0.6);
+            --panel-border: rgba(0, 0, 0, 0.1);
+            --text: #222233;
+            --muted: #8888aa;
+            --board-bg: rgba(255, 255, 255, 0.35);
+            --accent: #5566dd;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0d0d18;
+                --panel-bg: rgba(255, 255, 255, 0.05);
+                --panel-border: rgba(255, 255, 255, 0.08);
+                --text: #dde0ff;
+                --muted: #5558a0;
+                --board-bg: rgba(0, 0, 0, 0.35);
+                --accent: #8899ff;
+            }
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
+        html,
         body {
-            background: #0a0a0f;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
             font-family: 'Press Start 2P', monospace;
+            overflow: hidden;
         }
 
         #game-root {
             display: flex;
             justify-content: center;
-            align-items: flex-start;
-            gap: 20px;
-            padding: 20px 10px;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
         }
 
         #left-panel,
         #right-panel {
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            width: 120px;
-            padding-top: 4px;
-        }
-
-        #right-panel {
-            width: 100px;
+            gap: 10px;
+            padding: 8px;
+            width: 110px;
         }
 
         .panel-box {
-            background: #12121a;
-            border: 1px solid #2a2a3a;
-            border-radius: 4px;
-            padding: 10px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            backdrop-filter: blur(8px);
         }
 
         .panel-label {
-            font-size: 7px;
-            color: #666680;
+            font-size: 6px;
+            color: var(--muted);
             margin-bottom: 8px;
             letter-spacing: 1px;
         }
 
         .panel-value {
-            font-size: 11px;
-            color: #00f0f0;
+            font-size: 10px;
+            color: var(--accent);
         }
 
         #board-wrap {
             position: relative;
+            flex-shrink: 0;
         }
 
         #game-title {
-            font-size: 9px;
-            color: #00f0f0;
+            font-size: 8px;
+            color: var(--accent);
             text-align: center;
-            letter-spacing: 2px;
-            margin-bottom: 8px;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
         }
 
         #board {
             display: block;
-            border: 2px solid #2a2a3a;
-            background: #12121a;
+            border-radius: 8px;
         }
 
         #overlay {
             position: absolute;
-            top: 30px;
+            top: 28px;
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(10, 10, 15, 0.88);
+            background: rgba(0, 0, 0, 0.72);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 16px;
+            gap: 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(6px);
         }
 
         #overlay-title {
-            font-size: 13px;
-            color: #00f0f0;
+            font-size: 14px;
+            color: #aabbff;
             text-align: center;
             line-height: 1.8;
         }
 
         #overlay-sub {
             font-size: 7px;
-            color: #666680;
+            color: #888899;
             text-align: center;
-            line-height: 2;
+            line-height: 2.4;
         }
 
         #start-btn {
             font-family: 'Press Start 2P', monospace;
             font-size: 9px;
-            background: transparent;
-            color: #00f0f0;
-            border: 1px solid #00f0f0;
-            padding: 10px 18px;
+            background: rgba(100, 120, 255, 0.15);
+            color: #aabbff;
+            border: 1px solid rgba(100, 120, 255, 0.5);
+            padding: 12px 22px;
             cursor: pointer;
-            border-radius: 3px;
+            border-radius: 8px;
+            transition: background 0.15s;
         }
 
         #start-btn:hover {
-            background: rgba(0, 240, 240, 0.1);
+            background: rgba(100, 120, 255, 0.28);
         }
 
         #pause-btn {
             font-family: 'Press Start 2P', monospace;
-            font-size: 7px;
-            background: transparent;
-            color: #666680;
-            border: 1px solid #2a2a3a;
+            font-size: 6px;
+            background: var(--panel-bg);
+            color: var(--muted);
+            border: 1px solid var(--panel-border);
             padding: 8px 6px;
             cursor: pointer;
-            border-radius: 3px;
+            border-radius: 8px;
             width: 100%;
+            backdrop-filter: blur(8px);
         }
 
         #pause-btn:hover {
-            color: #e0e0f0;
-            border-color: #e0e0f0;
+            color: var(--text);
+        }
+
+        #next-canvas {
+            display: block;
+            margin-top: 4px;
         }
     </style>
 </head>
@@ -161,7 +188,7 @@
 
         <div id="board-wrap">
             <div id="game-title">TETRIS</div>
-            <canvas id="board" width="200" height="400"></canvas>
+            <canvas id="board"></canvas>
             <div id="overlay">
                 <div id="overlay-title">TETRIS</div>
                 <div id="overlay-sub">← → 移動<br>↑ 回転<br>↓ 速落<br>SPACE ハードドロップ</div>
@@ -172,7 +199,7 @@
         <div id="right-panel">
             <div class="panel-box">
                 <div class="panel-label">NEXT</div>
-                <canvas id="next-canvas" width="80" height="60"></canvas>
+                <canvas id="next-canvas"></canvas>
             </div>
             <div class="panel-box">
                 <div class="panel-label">BEST</div>
@@ -183,8 +210,20 @@
     </div>
 
     <script>
-        const COLS = 10, ROWS = 20, CELL = 20;
-        const COLORS = ['', '#00f0f0', '#f0a000', '#a000f0', '#00f000', '#f00000', '#0060f0', '#f0f000'];
+        const COLS = 10, ROWS = 20;
+
+        // Each color: core tint for jelly
+        const JELLY = [
+            null,
+            { h: 180, r: 0, g: 220, b: 240 }, // I cyan
+            { h: 35, r: 255, g: 165, b: 20 },  // O orange
+            { h: 280, r: 170, g: 60, b: 255 }, // T purple
+            { h: 120, r: 40, g: 220, b: 80 },  // S green
+            { h: 0, r: 255, g: 60, b: 60 },  // Z red
+            { h: 220, r: 50, g: 100, b: 255 }, // J blue
+            { h: 55, r: 240, g: 220, b: 0 },   // L yellow
+        ];
+
         const SHAPES = [
             [],
             [[1, 1, 1, 1]],
@@ -197,26 +236,40 @@
         ];
 
         let board, piece, nextPiece, score, level, lines, gameOver, paused, dropTimer, dropInterval, animFrame, best = 0;
+        let CELL = 30;
 
         const canvas = document.getElementById('board');
         const ctx = canvas.getContext('2d');
-        const nctx = document.getElementById('next-canvas').getContext('2d');
+        const nextCanvas = document.getElementById('next-canvas');
+        const nctx = nextCanvas.getContext('2d');
+
+        function calcCell() {
+            const byH = Math.floor(window.innerHeight * 0.9 / ROWS);
+            const byW = Math.floor(window.innerWidth * 0.52 / COLS);
+            CELL = Math.max(20, Math.min(byH, byW, 52));
+        }
+
+        function resizeCanvas() {
+            calcCell();
+            canvas.width = COLS * CELL; canvas.height = ROWS * CELL;
+            const ns = CELL * 4 + 8;
+            nextCanvas.width = ns; nextCanvas.height = ns;
+            document.getElementById('left-panel').style.width = Math.max(95, CELL * 3.2) + 'px';
+            document.getElementById('right-panel').style.width = Math.max(95, CELL * 3.2) + 'px';
+            if (board) { draw(); drawNext(); }
+        }
+        window.addEventListener('resize', resizeCanvas);
 
         function newBoard() { return Array.from({ length: ROWS }, () => new Array(COLS).fill(0)); }
-
         function randomPiece() {
             const t = Math.floor(Math.random() * 7) + 1;
-            const shape = SHAPES[t].map(r => [...r]);
-            return { type: t, shape, x: Math.floor((COLS - shape[0].length) / 2), y: 0 };
+            return { type: t, shape: SHAPES[t].map(r => [...r]), x: Math.floor((COLS - SHAPES[t][0].length) / 2), y: 0 };
         }
-
-        function rotate(shape) {
-            const R = shape.length, C = shape[0].length;
-            const r = Array.from({ length: C }, () => new Array(R).fill(0));
-            for (let i = 0; i < R; i++)for (let j = 0; j < C; j++)r[j][R - 1 - i] = shape[i][j];
+        function rotate(s) {
+            const R = s.length, C = s[0].length, r = Array.from({ length: C }, () => new Array(R).fill(0));
+            for (let i = 0; i < R; i++)for (let j = 0; j < C; j++)r[j][R - 1 - i] = s[i][j];
             return r;
         }
-
         function valid(p, b) {
             for (let i = 0; i < p.shape.length; i++)for (let j = 0; j < p.shape[i].length; j++) {
                 if (!p.shape[i][j]) continue;
@@ -226,7 +279,6 @@
             }
             return true;
         }
-
         function lock(p, b) {
             for (let i = 0; i < p.shape.length; i++)for (let j = 0; j < p.shape[i].length; j++) {
                 if (!p.shape[i][j]) continue;
@@ -234,62 +286,179 @@
                 b[p.y + i][p.x + j] = p.type;
             }
         }
-
         function clearLines(b) {
-            let cleared = 0;
+            let n = 0;
             for (let i = ROWS - 1; i >= 0; i--) {
-                if (b[i].every(c => c)) { b.splice(i, 1); b.unshift(new Array(COLS).fill(0)); cleared++; i++; }
+                if (b[i].every(c => c)) { b.splice(i, 1); b.unshift(new Array(COLS).fill(0)); n++; i++; }
             }
-            return cleared;
+            return n;
+        }
+        function getCells(shape) {
+            const c = [];
+            for (let i = 0; i < shape.length; i++)for (let j = 0; j < shape[i].length; j++)if (shape[i][j]) c.push([i, j]);
+            return c;
+        }
+        function hasN(cells, r, c, dr, dc) { return cells.some(([cr, cc]) => cr === r + dr && cc === c + dc); }
+
+        // ---- Jelly rendering ----
+        function drawJellyCell(cx, colorIdx, px, py, sz, cells, row, col, alpha) {
+            if (!colorIdx) return;
+            const j = JELLY[colorIdx];
+            const { r, g, b } = j;
+
+            const right = cells ? hasN(cells, row, col, 0, 1) : false;
+            const left = cells ? hasN(cells, row, col, 0, -1) : false;
+            const down = cells ? hasN(cells, row, col, 1, 0) : false;
+            const up = cells ? hasN(cells, row, col, -1, 0) : false;
+
+            const pad = Math.max(2, sz * 0.07);
+            const xl = px + (left ? -1 : pad);
+            const yt = py + (up ? -1 : pad);
+            const xr = px + sz + (right ? 1 : -pad);
+            const yb = py + sz + (down ? 1 : -pad);
+            const w = xr - xl, h = yb - yt;
+
+            // corner radii — only round outer corners
+            const R = Math.max(6, sz * 0.38);
+            const rTL = (left || up) ? 0 : R;
+            const rTR = (right || up) ? 0 : R;
+            const rBR = (right || down) ? 0 : R;
+            const rBL = (left || down) ? 0 : R;
+
+            cx.save();
+            cx.globalAlpha = alpha ?? 1;
+
+            // clip to shape
+            cx.beginPath();
+            cx.moveTo(xl + rTL, yt);
+            cx.lineTo(xr - rTR, yt); rTR ? cx.arcTo(xr, yt, xr, yt + rTR, rTR) : cx.lineTo(xr, yt);
+            cx.lineTo(xr, yb - rBR); rBR ? cx.arcTo(xr, yb, xr - rBR, yb, rBR) : cx.lineTo(xr, yb);
+            cx.lineTo(xl + rBL, yb); rBL ? cx.arcTo(xl, yb, xl, yb - rBL, rBL) : cx.lineTo(xl, yb);
+            cx.lineTo(xl, yt + rTL); rTL ? cx.arcTo(xl, yt, xl + rTL, yt, rTL) : cx.lineTo(xl, yt);
+            cx.closePath();
+            cx.clip();
+
+            // --- base translucent fill ---
+            const baseGrad = cx.createRadialGradient(xl + w * 0.4, yt + h * 0.38, 0, xl + w * 0.5, yt + h * 0.5, sz * 0.72);
+            baseGrad.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
+            baseGrad.addColorStop(0.5, `rgba(${r},${g},${b},0.38)`);
+            baseGrad.addColorStop(1, `rgba(${Math.max(0, r - 40)},${Math.max(0, g - 40)},${Math.max(0, b - 40)},0.62)`);
+            cx.fillStyle = baseGrad;
+            cx.fillRect(xl, yt, w, h);
+
+            // --- inner glow edge ---
+            const edgeGrad = cx.createLinearGradient(xl, yt, xr, yb);
+            edgeGrad.addColorStop(0, `rgba(${r},${g},${b},0.18)`);
+            edgeGrad.addColorStop(0.5, `rgba(${r},${g},${b},0.0)`);
+            edgeGrad.addColorStop(1, `rgba(${r},${g},${b},0.22)`);
+            cx.fillStyle = edgeGrad;
+            cx.fillRect(xl, yt, w, h);
+
+            // --- big soft gloss (top center, large oval) ---
+            const lg = cx.createRadialGradient(xl + w * 0.5, yt + h * 0.18, 0, xl + w * 0.5, yt + h * 0.4, w * 0.52);
+            lg.addColorStop(0, 'rgba(255,255,255,0.52)');
+            lg.addColorStop(0.5, 'rgba(255,255,255,0.18)');
+            lg.addColorStop(1, 'rgba(255,255,255,0)');
+            cx.fillStyle = lg;
+            cx.fillRect(xl, yt, w, h);
+
+            // --- sharp top-left specular ---
+            const sg = cx.createRadialGradient(xl + w * 0.22, yt + h * 0.18, 0, xl + w * 0.22, yt + h * 0.18, w * 0.28);
+            sg.addColorStop(0, 'rgba(255,255,255,0.78)');
+            sg.addColorStop(0.4, 'rgba(255,255,255,0.28)');
+            sg.addColorStop(1, 'rgba(255,255,255,0)');
+            cx.fillStyle = sg;
+            cx.fillRect(xl, yt, w, h);
+
+            // --- bottom-right subtle back-light ---
+            const bg2 = cx.createRadialGradient(xr - w * 0.22, yb - h * 0.18, 0, xr - w * 0.22, yb - h * 0.18, w * 0.32);
+            bg2.addColorStop(0, `rgba(${r},${g},${b},0.32)`);
+            bg2.addColorStop(1, 'rgba(0,0,0,0)');
+            cx.fillStyle = bg2;
+            cx.fillRect(xl, yt, w, h);
+
+            cx.restore();
+
+            // --- outline (drawn outside clip) ---
+            cx.save();
+            cx.globalAlpha = (alpha ?? 1) * 0.5;
+            cx.beginPath();
+            cx.moveTo(xl + rTL, yt);
+            cx.lineTo(xr - rTR, yt); rTR ? cx.arcTo(xr, yt, xr, yt + rTR, rTR) : cx.lineTo(xr, yt);
+            cx.lineTo(xr, yb - rBR); rBR ? cx.arcTo(xr, yb, xr - rBR, yb, rBR) : cx.lineTo(xr, yb);
+            cx.lineTo(xl + rBL, yb); rBL ? cx.arcTo(xl, yb, xl, yb - rBL, rBL) : cx.lineTo(xl, yb);
+            cx.lineTo(xl, yt + rTL); rTL ? cx.arcTo(xl, yt, xl + rTL, yt, rTL) : cx.lineTo(xl, yt);
+            cx.closePath();
+            cx.strokeStyle = `rgba(${r},${g},${b},0.9)`;
+            cx.lineWidth = 1.2;
+            cx.stroke();
+            cx.restore();
         }
 
-        function drawCell(c, x, y, sz) {
-            if (!c) return;
-            ctx.fillStyle = COLORS[c];
-            ctx.fillRect(x * sz + 1, y * sz + 1, sz - 2, sz - 2);
-            ctx.fillStyle = 'rgba(255,255,255,0.25)';
-            ctx.fillRect(x * sz + 1, y * sz + 1, sz - 2, 3);
-            ctx.fillStyle = 'rgba(0,0,0,0.3)';
-            ctx.fillRect(x * sz + 1, y * sz + sz - 4, sz - 2, 3);
-        }
+        function isDark() { return window.matchMedia('(prefers-color-scheme:dark)').matches; }
 
-        function ghostY() {
-            let g = { ...piece, shape: piece.shape.map(r => [...r]) };
-            while (valid({ ...g, y: g.y + 1 }, board)) g.y++;
-            return g.y;
+        function drawBoard(cx, c, w, h) {
+            const dark = isDark();
+            // subtle grid background
+            cx.fillStyle = dark ? 'rgba(10,10,24,0.92)' : 'rgba(235,237,248,0.92)';
+            cx.fillRect(0, 0, w, h);
+            cx.strokeStyle = dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,20,0.05)';
+            cx.lineWidth = 0.5;
+            for (let i = 0; i <= COLS; i++) { cx.beginPath(); cx.moveTo(i * c, 0); cx.lineTo(i * c, h); cx.stroke(); }
+            for (let i = 0; i <= ROWS; i++) { cx.beginPath(); cx.moveTo(0, i * c); cx.lineTo(w, i * c); cx.stroke(); }
         }
 
         function draw() {
-            ctx.fillStyle = '#12121a';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = '#1a1a28'; ctx.lineWidth = 0.5;
-            for (let i = 0; i < COLS; i++) { ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, ROWS * CELL); ctx.stroke(); }
-            for (let i = 0; i < ROWS; i++) { ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(COLS * CELL, i * CELL); ctx.stroke(); }
-            for (let i = 0; i < ROWS; i++)for (let j = 0; j < COLS; j++)drawCell(board[i][j], j, i, CELL);
+            drawBoard(ctx, CELL, canvas.width, canvas.height);
+
+            // board cells
+            for (let i = 0; i < ROWS; i++)for (let j = 0; j < COLS; j++) {
+                if (!board[i][j]) continue;
+                const t = board[i][j];
+                const neighbors = [];
+                [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
+                    const nr = i + dr, nc = j + dc;
+                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && board[nr][nc] === t) neighbors.push([nr, nc]);
+                });
+                drawJellyCell(ctx, t, j * CELL, i * CELL, CELL, [[i, j], ...neighbors], i, j, 1);
+            }
+
             if (piece) {
-                const gy = ghostY();
-                for (let i = 0; i < piece.shape.length; i++)for (let j = 0; j < piece.shape[i].length; j++) {
-                    if (!piece.shape[i][j]) continue;
-                    ctx.globalAlpha = 0.2; ctx.fillStyle = COLORS[piece.type];
-                    ctx.fillRect((piece.x + j) * CELL + 1, (gy + i) * CELL + 1, CELL - 2, CELL - 2);
-                    ctx.globalAlpha = 1;
+                // ghost
+                let gy = piece.y;
+                while (valid({ ...piece, y: gy + 1 }, board)) gy++;
+                const pCells = getCells(piece.shape);
+                for (const [r, c] of pCells) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.12;
+                    const { r: cr, g: cg, b: cb } = JELLY[piece.type];
+                    ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+                    const rad = CELL * 0.35;
+                    ctx.beginPath();
+                    ctx.roundRect((piece.x + c) * CELL + 3, (gy + r) * CELL + 3, CELL - 6, CELL - 6, rad);
+                    ctx.fill();
+                    ctx.restore();
                 }
-                for (let i = 0; i < piece.shape.length; i++)for (let j = 0; j < piece.shape[i].length; j++)
-                    if (piece.shape[i][j]) drawCell(piece.type, piece.x + j, piece.y + i, CELL);
+                // piece
+                for (const [r, c] of pCells) {
+                    drawJellyCell(ctx, piece.type, (piece.x + c) * CELL, (piece.y + r) * CELL, CELL, pCells, r, c, 1);
+                }
             }
         }
 
         function drawNext() {
-            nctx.fillStyle = '#12121a'; nctx.fillRect(0, 0, 80, 60);
+            const ns = nextCanvas.width;
+            const dark = isDark();
+            nctx.fillStyle = dark ? 'rgba(10,10,24,0.92)' : 'rgba(235,237,248,0.92)';
+            nctx.fillRect(0, 0, ns, ns);
             if (!nextPiece) return;
-            const s = nextPiece.shape, sz = 14;
-            const ox = Math.floor((80 - s[0].length * sz) / 2), oy = Math.floor((60 - s.length * sz) / 2);
-            for (let i = 0; i < s.length; i++)for (let j = 0; j < s[i].length; j++) {
-                if (!s[i][j]) continue;
-                nctx.fillStyle = COLORS[nextPiece.type];
-                nctx.fillRect(ox + j * sz + 1, oy + i * sz + 1, sz - 2, sz - 2);
-                nctx.fillStyle = 'rgba(255,255,255,0.25)';
-                nctx.fillRect(ox + j * sz + 1, oy + i * sz + 1, sz - 2, 3);
+            const s = nextPiece.shape;
+            const sz = Math.min(CELL, Math.floor((ns - 8) / Math.max(s[0].length, s.length)));
+            const ox = Math.floor((ns - s[0].length * sz) / 2);
+            const oy = Math.floor((ns - s.length * sz) / 2);
+            const cells = getCells(s);
+            for (const [r, c] of cells) {
+                drawJellyCell(nctx, nextPiece.type, ox + c * sz, oy + r * sz, sz, cells, r, c, 1);
             }
         }
 
@@ -310,7 +479,7 @@
                 if (c) {
                     score += [0, 100, 300, 500, 800][c] * level;
                     lines += c; level = Math.floor(lines / 10) + 1;
-                    dropInterval = Math.max(100, 1000 - ((level - 1) * 90));
+                    dropInterval = Math.max(80, 1000 - (level - 1) * 90);
                 }
                 piece = nextPiece; nextPiece = randomPiece();
                 if (!valid(piece, board)) { endGame(); return; }
@@ -365,6 +534,10 @@
                 step(); dropTimer = null;
             }
         });
+
+        window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if (board) { draw(); drawNext(); } });
+
+        resizeCanvas();
     </script>
 </body>
 
